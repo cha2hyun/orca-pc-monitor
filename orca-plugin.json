@@ -1,0 +1,155 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "pc-monitor",
+  "name": "PC Monitor (PC 모니터)",
+  "version": "1.2.0",
+  "description": "Monitor CPU, GPU and RAM usage in the Orca status bar. See your local computer and a remote Windows PC over SSH, side by side or separately.",
+  "author": { "name": "cha2hyun" },
+  "repository": "https://github.com/cha2hyun/orca-pc-monitor",
+  "license": "MIT",
+  "cover": {
+    "path": "docs/cover.png",
+    "alt": "PC Monitor with two sample status bar entries. Local terminal icon: CPU 12%, GPU 32%, RAM 50%. Remote cylinder icon: CPU 23%, GPU 61%, RAM 68%."
+  },
+  "engines": { "orca": ">=1.4.248" },
+  "main": "worker/main.ts",
+  "capabilities": [{ "kind": "settings:own" }],
+  "contributes": {
+    "panels": [
+      {
+        "id": "settings",
+        "title": "PC 모니터",
+        "icon": "activity",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      { "id": "open-settings", "title": "PC 모니터: 설정 열기" },
+      { "id": "reconnect", "title": "PC 모니터: 다시 연결" }
+    ],
+    "statusBarItems": [
+      {
+        "id": "pc",
+        "icon": "activity",
+        "text": "PC 측정 준비 중…",
+        "tooltip": "CPU·GPU·RAM 사용량을 측정하는 중입니다.",
+        "command": "open-settings"
+      },
+      { "id": "pc-text", "command": "open-settings" },
+      { "id": "pc-cpu", "command": "open-settings" },
+      { "id": "pc-ram", "command": "open-settings" },
+      { "id": "remote", "command": "open-settings" },
+      { "id": "remote-text", "command": "open-settings" },
+      { "id": "remote-cpu", "command": "open-settings" },
+      { "id": "remote-ram", "command": "open-settings" }
+    ],
+    "settings": [
+      {
+        "key": "target",
+        "title": "측정 대상",
+        "type": "string",
+        "enum": ["local", "remote", "both"],
+        "enumLabels": ["내 PC만", "원격 PC만", "둘 다"],
+        "default": "local"
+      },
+      {
+        "key": "sshHost",
+        "title": "원격 PC의 SSH 호스트",
+        "description": "비밀번호 없이 접속되는 SSH 설정의 Host 별칭이나 user@host. WSL에 접속하는 별칭이면 그 WSL이 도는 Windows를 잽니다.",
+        "type": "string",
+        "default": "",
+        "maxLength": 128,
+        "placeholder": "my-pc"
+      },
+      {
+        "key": "remoteName",
+        "title": "원격 PC 표시 이름",
+        "description": "비우면 원격 PC의 컴퓨터 이름을 씁니다. 연결 전에는 SSH 호스트를 표시합니다.",
+        "type": "string",
+        "default": "",
+        "maxLength": 20
+      },
+      {
+        "key": "intervalSeconds",
+        "title": "새로고침 간격 (초)",
+        "description": "CPU·GPU·RAM을 새로 재는 간격. 2~300초, 기본값 5초. 바꾸면 다시 연결하지 않고 바로 적용됩니다.",
+        "type": "integer",
+        "default": 5,
+        "minimum": 2,
+        "maximum": 300
+      },
+      {
+        "key": "warnPercent",
+        "title": "경고 기준 (%)",
+        "description": "CPU나 RAM 중 하나라도 이 값 이상이면 경고색으로 표시합니다.",
+        "type": "integer",
+        "default": 80,
+        "minimum": 1,
+        "maximum": 100
+      },
+      {
+        "key": "dangerPercent",
+        "title": "위험 기준 (%)",
+        "description": "CPU나 RAM 중 하나라도 이 값 이상이면 위험색으로 표시합니다.",
+        "type": "integer",
+        "default": 90,
+        "minimum": 1,
+        "maximum": 100
+      },
+      {
+        "key": "hostDisplay",
+        "title": "상태바 표시: PC 구분",
+        "description": "내 PC는 터미널 아이콘으로, 원격 PC는 원통형 아이콘으로 표시합니다. 둘 다 측정할 때는 숨김을 골라도 아이콘이 나옵니다.",
+        "type": "string",
+        "enum": ["name", "icon", "hidden"],
+        "enumLabels": ["PC 이름", "아이콘", "숨김"],
+        "default": "name"
+      },
+      {
+        "key": "showCpu",
+        "title": "상태바 표시: CPU 사용률",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showGpu",
+        "title": "상태바 표시: GPU 사용률",
+        "description": "자동은 CPU와 RAM이 모두 보일 때만 켭니다. 측정할 수 없으면 —로 표시합니다.",
+        "type": "string",
+        "enum": ["auto", "on", "off"],
+        "enumLabels": ["자동", "표시", "숨김"],
+        "default": "auto"
+      },
+      {
+        "key": "showRam",
+        "title": "상태바 표시: RAM 사용량",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "ramFormat",
+        "title": "상태바 표시: RAM 값",
+        "type": "string",
+        "enum": ["percent", "used", "used-total", "used-percent", "full"],
+        "enumLabels": [
+          "퍼센트: 38%",
+          "사용량: 24.3 GB",
+          "사용량/전체: 24.3/64.0 GB",
+          "사용량과 퍼센트: 24.3 GB (38%)",
+          "모두: 24.3/64.0 GB (38%)"
+        ],
+        "default": "full"
+      },
+      {
+        "key": "labelStyle",
+        "title": "상태바 표시: CPU·GPU·RAM 라벨",
+        "type": "string",
+        "enum": ["text", "icon", "hidden"],
+        "enumLabels": ["글자", "아이콘", "숨김"],
+        "default": "text"
+      }
+    ]
+  }
+}
